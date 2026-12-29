@@ -13,7 +13,6 @@ import org.springframework.web.bind.annotation.*;
  * Exposes game management endpoints:
  *   - POST /api/game/start
  *   - POST /api/game/end
- *   - GET /api/game/forage/{playerId}
  */
 @RestController
 @RequestMapping("/api/game")
@@ -51,17 +50,4 @@ public class GameController {
         }
     }
 
-    @GetMapping("/forage/{playerId}")
-    public ResponseEntity<?> forage(@PathVariable int playerId, @RequestHeader(value = CallerIdentityService.SSO_HEADER, required = false) String ssoToken) {
-        try {
-        ResponseEntity<String> refused = CallerCheck.refusal(callerIdentity.check(ssoToken, playerId));
-        if (refused != null) return refused;
-            String ingredientName = gameManagerService.forage(playerId);
-            return ResponseEntity.ok("Foraged ingredient: " + ingredientName);
-        } catch (Exception e) {
-            System.err.println("Error in GameController.forage: " + e.getMessage());
-            e.printStackTrace();
-            return ResponseEntity.status(500).body("Error during foraging: " + e.getMessage());
-        }
-    }
 }

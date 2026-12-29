@@ -1,8 +1,10 @@
 package alchemy.logic;
 
+import java.util.ArrayList;
 import java.util.Collection;
 import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Random;
 
 import alchemy.data.IStubDatabase;
@@ -247,10 +249,103 @@ public IPotion getPotionFromInventory(int playerId, int potionId) {
     return null;
 }
 
+    @Override
+    public Map<String, Object> getInventoryView(int playerId) {
+        IInventory inventory = getInventory(playerId);
+        if (inventory == null) return null;
+        IKnowledgeBook kb = getKnowledgeBook(playerId);
 
+        List<Map<String, Object>> ingredientsList = new ArrayList<>();
+        inventory.getIngredients().forEach((ingredient, quantity) -> {
+            Map<String, Object> ingData = new HashMap<>();
+            ingData.put("id", ingredient.getId());
+            ingData.put("name", ingredient.getName());
 
+            List<Map<String, Object>> knownEffects = new ArrayList<>();
+            for (IEffect effect : ingredient.getEffects()) {
+                if (kb.hasKnowledge(ingredient, effect)) {
+                    Map<String, Object> effectData = new HashMap<>();
+                    effectData.put("id", effect.getId());
+                    effectData.put("title", effect.getTitle());
+                    effectData.put("description", effect.getDescription());
+                    knownEffects.add(effectData);
+                }
+            }
+            ingData.put("effects", knownEffects);
+            ingData.put("quantity", quantity);
+            ingredientsList.add(ingData);
+        });
 
+        List<Map<String, Object>> potionsList = new ArrayList<>();
+        if (inventory.getPotions() != null) {
+            inventory.getPotions().forEach((potion, quantity) -> {
+                Map<String, Object> potData = new HashMap<>();
+                potData.put("id", potion.getId());
+                potData.put("name", potion.getName());
+                potData.put("quantity", quantity);
+                potData.put("description", potion.getDescription());
+                potData.put("duration", potion.getDuration());
+                potData.put("brewLevel", potion.getBrewLevel());
+                potData.put("dice", (potion.getDice() != null && !potion.getDice().isEmpty()) ? potion.getDice() : "None");
+                List<Map<String, Object>> effectsList = new ArrayList<>();
+                if (potion.getEffects() != null) {
+                    for (IEffect effect : potion.getEffects()) {
+                        Map<String, Object> effectData = new HashMap<>();
+                        effectData.put("id", effect.getId());
+                        effectData.put("title", effect.getTitle());
+                        effectData.put("description", effect.getDescription());
+                        effectsList.add(effectData);
+                    }
+                }
+                potData.put("effects", effectsList);
+                potionsList.add(potData);
+            });
+        }
 
+        Map<String, Object> response = new HashMap<>();
+        response.put("ingredients", ingredientsList);
+        response.put("potions", potionsList);
+        return response;
+    }
 
+    @Override
+    public List<Map<String, Object>> getKnowledgeBookView(int playerId) {
+        IKnowledgeBook kb = getKnowledgeBook(playerId);
+        IInventory inventory = getInventory(playerId);
+        if (kb == null || inventory == null) return null;
+
+        Map<Integer, List<IEffect>> knowledgeMap = kb.toMap();
+        List<Map<String, Object>> knowledgeList = new ArrayList<>();
+
+        for (Map.Entry<Integer, List<IEffect>> entry : knowledgeMap.entrySet()) {
+            int ingredientId = entry.getKey();
+            List<IEffect> effects = entry.getValue();
+
+            Map<String, Object> kbEntry = new HashMap<>();
+            kbEntry.put("ingredientId", ingredientId);
+
+            String ingredientName = "Unknown Ingredient";
+            for (IIngredient ingredient : inventory.getIngredients().keySet()) {
+                if (ingredient.getId() == ingredientId) {
+                    ingredientName = ingredient.getName();
+                    break;
+                }
+            }
+            kbEntry.put("ingredientName", ingredientName);
+
+            List<Map<String, Object>> effectsList = new ArrayList<>();
+            for (IEffect effect : effects) {
+                Map<String, Object> effData = new HashMap<>();
+                effData.put("id", effect.getId());
+                effData.put("title", effect.getTitle());
+                effData.put("description", effect.getDescription());
+                effectsList.add(effData);
+            }
+            kbEntry.put("effects", effectsList);
+            knowledgeList.add(kbEntry);
+        }
+
+        return knowledgeList;
+    }
 
 }

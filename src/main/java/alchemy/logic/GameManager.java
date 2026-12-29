@@ -1,6 +1,7 @@
 package alchemy.logic;
 
-import alchemy.data.IStubDatabase;
+import alchemy.object.IIngredient;
+import alchemy.object.Potion;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -17,7 +18,7 @@ public class GameManager implements GameManagerService {
     }
 
     @Override
-    public PlayerManager getPlayerManager() {
+    public PlayerManagerService getPlayerManager() {
         return playerManager;
     }
 
@@ -39,5 +40,10 @@ public class GameManager implements GameManagerService {
     @Override
     public String forage(int playerId) {
         return playerManager.forage(playerId);
+    }
+
+    @Override
+    public Potion brewPotion(int playerId, IIngredient ingredient1, IIngredient ingredient2) {
+        return potionManager.brewPotion(playerId, ingredient1, ingredient2);
     }
 }

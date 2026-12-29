@@ -1,5 +1,6 @@
 package alchemy.api;
 
+import alchemy.logic.CallerIdentityService;
 import alchemy.logic.HoldfastManagerService;
 import alchemy.object.Holdfast;
 
@@ -66,12 +67,10 @@ public class HoldfastController {
         }
     }
 
-    /** Header carrying the caller's single-use Lexicon SSO token. */
-    static final String SSO_HEADER = "X-Lexicon-Sso";
 
     @PostMapping("/advance")
     public ResponseEntity<?> advanceTime(@RequestBody Map<String, Object> payload,
-                                         @RequestHeader(value = SSO_HEADER, required = false) String ssoToken) {
+                                         @RequestHeader(value = CallerIdentityService.SSO_HEADER, required = false) String ssoToken) {
         try {
             String groupName = (String) payload.get("groupName");
             int days = ((Number) payload.get("days")).intValue();
@@ -213,7 +212,7 @@ public class HoldfastController {
 
     @DeleteMapping("/{groupName}")
     public ResponseEntity<?> deleteHoldfast(@PathVariable String groupName,
-                                            @RequestHeader(value = SSO_HEADER, required = false) String ssoToken) {
+                                            @RequestHeader(value = CallerIdentityService.SSO_HEADER, required = false) String ssoToken) {
         try {
             Map<String, Object> result = holdfastManagerService.deleteHoldfastAs(ssoToken, groupName);
             return ResponseEntity.status((int) result.get("status")).body(result);

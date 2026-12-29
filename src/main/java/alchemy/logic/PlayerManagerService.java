@@ -122,6 +122,10 @@ public interface PlayerManagerService {
 
     public IIngredient getIngredientFromInventory(int playerId, int ingredientId);
     public IPotion getPotionFromInventory(int playerId, int potionId);
+
+    java.util.Map<String, Object> getInventoryView(int playerId);
+
+    java.util.List<java.util.Map<String, Object>> getKnowledgeBookView(int playerId);
 }
 
 
